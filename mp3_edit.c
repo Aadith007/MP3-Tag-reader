@@ -32,11 +32,12 @@ Status read_and_validate_edit_args(int argc,char *argv[],mp3info *mp3Info){
     }
 
     mp3Info->mp3_fname = argv[4];
+     mp3Info->edit_option = argv[2];
+    mp3Info->new_value = argv[3];
+
     return e_success;
 }
-    mp3Info->edit_option = argv[2];
-    mp3Info->new_value = argv[3];
-    mp3Info->mp3_fname = argv[4];
+   
 Status edit_meta_data(mp3info *mp3Info){
 
     mp3Info->fptr_temp=fopen("temp.mp3","wb");
@@ -60,6 +61,29 @@ Status edit_meta_data(mp3info *mp3Info){
         printf("Invalid version\n");
         return e_failure;
     }
+    //mapping frame
+
+     char selected_frame[5];
+    if(strcmp(mp3Info->edit_option,"-t")==0){
+        strcpy(selected_frame,"TIT2");
+    }
+     else if(strcmp(mp3Info->edit_option,"-a")==0){
+        strcpy(selected_frame,"TPE1");
+    }
+
+    else if(strcmp(mp3Info->edit_option,"-A")==0){
+        strcpy(selected_frame,"TALB");
+    }
+    else if(strcmp(mp3Info->edit_option,"-y")==0){
+        strcpy(selected_frame,"TYER");
+    }
+    else if(strcmp(mp3Info->edit_option,"-c")==0){
+        strcpy(selected_frame,"TCON");
+    }
+    else if(strcmp(mp3Info->edit_option,"-M")==0){
+        strcpy(selected_frame,"TCOM");
+    }
+
 
     while(1){
 
@@ -81,31 +105,82 @@ Status edit_meta_data(mp3info *mp3Info){
         return e_failure;
     }
     int frame_size=endian_to_lower(size_buff);
-    if(fseek(mp3Info->fptr_mp3, 3, SEEK_CUR) != 0){
-    printf("Error: Failed to skip bytes\n");
-    return e_failure;
+    // reading the 3 bytes 2+1 flag+null
+    unsigned char flag_encod[3];
+    if(fread(flag_encod,3,1,mp3Info->fptr_mp3)!=1){
+         printf("Error: Failed to read flags and encoding\n");
+            return e_failure;
     }
 
-    char selected_frame[5];
-    if(strcmp(mp3info->edit_option,"-t")==0){
-        strcpy(selected_frame,"TIT2");
+    if(strcmp(frame_ID,selected_frame)==0){
+      unsigned char new_size_buff[4];
+      unsigned int new_size=1+strlen(mp3Info->new_value);
+        new_size_buff[0]=(new_size>>24)& 0xFF;
+        new_size_buff[1]=(new_size>>16)& 0xFF;
+        new_size_buff[2]=(new_size>>8)& 0xFF;
+        new_size_buff[3]=(new_size)& 0xFF;
+
+        //writing tthe tag size to temp
+
+        if(fwrite(new_size_buff,4,1,mp3Info->fptr_temp)!=1){
+            printf("Error: Failed to copy the tag size\n");
+            return e_failure;
+        }
+        //copy 2+1 bytes to temp
+        if(fwrite(flag_enc,3,1,mp3Info->fptr_temp)!=1){
+            printf("Error: Failed to copy the flag and encoding byte\n");
+            return 0;
+        }
+        //copy the new meta data to temp
+        if(fwrite(mp3Info->new_value,strlen(mp3_Info->new_value),1,mp3_Info->fptr_temp)!=1){
+            printf("Error: Failed to copy the new meta data\n");
+            return e_failure;
+        }
+
     }
-     else if(strcmp(mp3info->edit_option,"-a")==0){
-        strcpy(selected_frame,"TPE1");
+    else{
+
+        if(fwrite(frame_ID, 4, 1, mp3Info->fptr_temp)!=1){
+            printf("Error: Failed to copy frame ID\n");
+            return e_failure;
+        }
+
+        
+       
+        if(fwrite(size_buff,4,1,mp3Info->fptr_temp)!=1){
+            printf("Error: Failed to copy the tag size\n");
+            return e_failure;
+        }
+         if(fwrite(flag_enc,3,1,mp3Info->fptr_temp)!=1){
+            printf("Error: Failed to copy the flag and encoding byte\n");
+            return e_failure;
+        }
+
+        char *data=malloc(frame_size-1);
+        if(data==NULL){
+            printf("Error: Memory allocation failed\n");
+            free(data);
+            return e_failure;
+        }
+        if(fread(data,frame_size-1,1,mp3Info->fptr_mp3)!=1){
+            printf("Error: Failed to read the original data\n");
+            free(data);
+            return e_failure;
+        }
+        if(fwrite(data,frame_size-1,1,mp3Info->fptr_temp)!=1){
+            printf("Error: Failed to copy original data\n");
+            free(data);
+            return e_failure;
+        }
+        free(data);
+
+
     }
 
-    else if(strcmp(mp3info->edit_option,"-A")==0){
-        strcpy(selected_frame,"TALB");
-    }
-    else if(strcmp(mp3info->edit_option,"-y")==0){
-        strcpy(selected_frame,"TYER");
-    }
-    else if(strcmp(mp3info->edit_option,"-c")==0){
-        strcpy(selected_frame,"TCON");
-    }
-    else if(strcmp(mp3info->edit_option,"-M")==0){
-        strcpy(selected_frame,"TCOMM");
-    }
+
+
+   
+
 
 
     
@@ -132,6 +207,7 @@ unsigned int endian_to_lower(unsigned char *size_buff){
     frame_size = ((unsigned int)size_buff[3] << 24) | ((unsigned int)size_buff[2] << 16) |((unsigned int)size_buff[1] << 8) |(unsigned int)size_buff[0];
     return frame_size;
 }
+
 
 
     

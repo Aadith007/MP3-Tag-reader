@@ -17,7 +17,7 @@ typedef struct{
     FILE *fptr_mp3;
     FILE *fptr_temp;
     char *edit_option;
-    char *new_data; 
+    char *new_value; 
 
 }mp3info;
 

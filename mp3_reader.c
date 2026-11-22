@@ -145,14 +145,8 @@ if(fread(frame_ID,4,1,mp3Info->fptr_mp3)!=1){
         return e_failure;
     }
 }
-    
-     
 
-
-
-}
-
-    
+} 
     fclose(mp3Info->fptr_mp3);
       return e_success; 
     
