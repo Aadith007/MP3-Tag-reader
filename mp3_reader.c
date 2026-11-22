@@ -152,18 +152,15 @@ if(fread(frame_ID,4,1,mp3Info->fptr_mp3)!=1){
     
 }
 
-unsigned int endian_to_lower(unsigned char *size_buff){
-    unsigned char temp;
-    temp=size_buff[0];
-    size_buff[0]=size_buff[3];
-    size_buff[3]=temp;
+ unsigned int endian_to_lower(unsigned char *size_buff)
+    {
+        unsigned int frame_size;
 
-    temp = size_buff[1];
-    size_buff[1] = size_buff[2]; 
-    size_buff[2] = temp;
+        frame_size = ((unsigned int)size_buff[0] << 24) |
+                    ((unsigned int)size_buff[1] << 16) |
+                    ((unsigned int)size_buff[2] << 8)  |
+                    (unsigned int)size_buff[3];
 
-    unsigned int frame_size;
-
-    frame_size = ((unsigned int)size_buff[3] << 24) | ((unsigned int)size_buff[2] << 16) |((unsigned int)size_buff[1] << 8) |(unsigned int)size_buff[0];
-    return frame_size;
-}
+        return frame_size;
+    }
+    
