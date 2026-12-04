@@ -3,7 +3,7 @@
 #include "types.h"
 
 
-   
+ 
 int main(int argc, char *argv[])
 {
     mp3info mp3Info;
@@ -50,7 +50,9 @@ int main(int argc, char *argv[])
         }
 
     }
-
+    else if(op==help){
+         print_help();
+    }
     else{
         printf("Unsopperted operation\n");
         return 0;
@@ -70,6 +72,27 @@ OperationType check_operation_type(char opt){
     return  mp3_view;
     if(opt=='e')
     return mp3_edit;
+    if(opt=='h')
+    return help;
     else
     return e_unsupported;
+}
+
+void print_help(void)
+{
+    printf("------------- HELP MENU -------------\n");
+    printf("MP3 TAG READER\n\n");
+
+    printf("VIEW:\n");
+    printf("./a.out -v <filename.mp3>\n\n");
+
+    printf("EDIT:\n");
+    printf("./a.out -e -t \"New Title\" <filename.mp3>\n");
+    printf("./a.out -e -a \"New Artist\" <filename.mp3>\n");
+    printf("./a.out -e -A \"New Album\" <filename.mp3>\n");
+    printf("./a.out -e -y \"New Year\" <filename.mp3>\n");
+    printf("./a.out -e -c \"New Genre\" <filename.mp3>\n");
+    printf("./a.out -e -M \"New Composer\" <filename.mp3>\n");
+
+    printf("-------------------------------------\n");
 }

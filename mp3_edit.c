@@ -44,8 +44,14 @@ Status read_and_validate_edit_args(int argc,char *argv[],mp3info *mp3Info){
 }
 
 
+
+
+
    
 Status edit_meta_data(mp3info *mp3Info){
+
+    
+printf("-------------EDIT MODE--------------\n");
 
     mp3Info->fptr_temp=fopen("temp.mp3","wb");
     if(mp3Info->fptr_temp==NULL){
@@ -138,10 +144,13 @@ Status edit_meta_data(mp3info *mp3Info){
          printf("Error: Failed to read flags and encoding\n");
             return e_failure;
     }
+   
     
 
     if(strcmp(frame_ID,selected_frame)==0)
     {
+        // printf("Selected frame: %s\n", frame_ID);
+        // printf("Encoding byte: %u\n", flag_encod[2]);
       unsigned char new_size_buff[4];
       old_frame_size=frame_size;
      new_size=1+strlen(mp3Info->new_value);
@@ -151,7 +160,7 @@ Status edit_meta_data(mp3info *mp3Info){
         new_size_buff[3]=(new_size)& 0xFF;
 
         found=1;
-        if(flag_encod[2] != 0){
+        if(flag_encod[2] != 0 && flag_encod[2]!=1){
          printf("Error: Unsupported text encoding\n");
             return e_failure;
         }
@@ -247,7 +256,7 @@ Status edit_meta_data(mp3info *mp3Info){
 
    
     }
-    printf("Frame search completed. found = %d\n", found);
+   
 
     if(found==0){
         printf("Selected frame not found\n");
@@ -284,14 +293,21 @@ Status edit_meta_data(mp3info *mp3Info){
     fclose(mp3Info->fptr_mp3);
     fclose(mp3Info->fptr_temp);
 
-    if(rename("temp.mp3", mp3Info->mp3_fname) != 0){
+    // Remove the original MP3 file
+    if(remove(mp3Info->mp3_fname) != 0){
+    
+    printf("Error: Unable to remove original MP3 file\n");
+    return e_failure;
+    }   
 
+    if(rename("temp.mp3", mp3Info->mp3_fname) != 0){
     printf("Error: Unable to rename temporary file\n");
     return e_failure;
     }
-    printf("Reached final success section\n");
 
-    printf("Editing finished\n");
+   printf("Editing finished successfully\n");
+printf("Updated Option : %s\n", mp3Info->edit_option);
+printf("New Value      : %s\n", mp3Info->new_value);
     return e_success;
 
    

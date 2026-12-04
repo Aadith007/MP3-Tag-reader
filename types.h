@@ -26,6 +26,7 @@ typedef enum
 {
     mp3_view,
     mp3_edit,
+    help,
     e_unsupported
 } OperationType;
 

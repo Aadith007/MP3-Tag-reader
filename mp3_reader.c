@@ -5,6 +5,7 @@
 #include<stdlib.h>
 
 
+
  Status read_and_validate_args(int argc,char *argv[],mp3info *mp3Info){
     if(argc!=3){
         printf("Invalid input format\n");
@@ -44,6 +45,8 @@
         printf("Error: Header mismatch\n");
         return e_failure;
     }
+    
+    
 
     if(buff[3]!=3 || buff[4]!=0){
         printf("Invalid version\n");
@@ -98,7 +101,8 @@ if(fread(frame_ID,4,1,mp3Info->fptr_mp3)!=1){
 
     int found=0;
 
-    for(int i=0;i<6;i++){
+    for(int i=0;i<6;i++)
+    {
         if(strcmp(frame_ID,frame_id[i])==0){
             found=1;
 
@@ -111,6 +115,7 @@ if(fread(frame_ID,4,1,mp3Info->fptr_mp3)!=1){
     return e_failure;
     
 }
+
    // printf("Encoding: %u\n", encoding);
     if(frame_size<1){
         printf("Invalid frame size\n");
@@ -118,25 +123,40 @@ if(fread(frame_ID,4,1,mp3Info->fptr_mp3)!=1){
     }
 
 
-    unsigned int text_size=frame_size-1;
-    char *data=malloc(text_size+1);
-    if(data==NULL){
-        printf("Error: Memory allocation failed\n");
-        return e_failure;
-    }  
-   
-    if(fread(data,text_size,1,mp3Info->fptr_mp3)!=1){
-        printf("Error: Failed to read meta data\n");
-        free(data);
-        return e_failure;
-    }
-    data[text_size]='\0';
+    unsigned int text_size = frame_size - 1;
 
-            printf("%s: %s\n",tag_names[i],data);
-            
-        free(data);
-            break;
-        }
+char *data = malloc(text_size + 1);
+
+if(data == NULL)
+{
+    printf("Error: Memory allocation failed\n");
+    return e_failure;
+}
+
+if(fread(data, 1, text_size, mp3Info->fptr_mp3) != text_size)
+{
+    printf("Error: Failed to read meta data\n");
+    free(data);
+    return e_failure;
+}
+
+data[text_size] = '\0';
+data[strcspn(data, "\r\n")] = '\0';
+
+if(encoding == 0)
+{
+    printf("%-8s: %s\n", tag_names[i], data);
+}
+
+   
+else
+{
+    printf("Unsupported encoding: %u\n", encoding);
+}
+
+free(data);
+   break;
+}
     }
    if(found == 0){
     if(fseek(mp3Info->fptr_mp3, frame_size, SEEK_CUR) != 0)
@@ -145,8 +165,9 @@ if(fread(frame_ID,4,1,mp3Info->fptr_mp3)!=1){
         return e_failure;
     }
 }
+    }
 
-} 
+
     fclose(mp3Info->fptr_mp3);
       return e_success; 
     
@@ -163,4 +184,5 @@ if(fread(frame_ID,4,1,mp3Info->fptr_mp3)!=1){
 
         return frame_size;
     }
+
     

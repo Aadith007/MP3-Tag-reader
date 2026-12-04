@@ -14,6 +14,8 @@ Status view_meta_data(mp3info *mp3Info);
 
 Status edit_meta_data(mp3info *mp3Info);
 
+void print_help(void);
+
 
 
 OperationType check_operation_type(char opt);
