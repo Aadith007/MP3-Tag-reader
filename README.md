@@ -1,4 +1,3 @@
-# MP3-Tag-reader
 
 # MP3 Tag Reader
 
@@ -182,4 +181,5 @@ Through this project, I gained practical experience in handling binary files, un
 
 ---
 
-**Author: Aadith S**
+---
+**Developed by [Aadith S](https://github.com/Aadith007)**
