@@ -182,4 +182,4 @@ Through this project, I gained practical experience in handling binary files, un
 
 ---
 
-**Developed as part of C Programming / Embedded Systems training.**
+**Author: Aadith S.**
