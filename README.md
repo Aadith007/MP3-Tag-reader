@@ -182,6 +182,6 @@ Through this project, I gained practical experience in handling binary files, un
 ---
 
 ---
-*## Author
+ Author
 
 **Aadith S**
