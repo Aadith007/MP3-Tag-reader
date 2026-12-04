@@ -182,4 +182,6 @@ Through this project, I gained practical experience in handling binary files, un
 ---
 
 ---
-**Developed by [Aadith S](https://github.com/Aadith007)**
+*## Author
+
+**Aadith S**
